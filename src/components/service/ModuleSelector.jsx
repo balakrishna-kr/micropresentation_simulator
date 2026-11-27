@@ -16,7 +16,7 @@ export default function ModuleSelector({ onSelectMode }) {
   return (
     <div className="w-full min-h-screen bg-[#0E0F12] text-[#F4F1EA] flex flex-col justify-between selection:bg-white/10 selection:text-white relative pb-16">
       {/* Top Header Bar */}
-      <header className="w-full max-w-6xl mx-auto px-6 pt-8 pb-4 flex items-center justify-between">
+      <header className="w-full max-w-6xl mx-auto px-6 pt-8 pb-4 flex items-center justify-between animate-fadeSlideIn">
         <div className="flex items-center gap-3">
           <div
             style={{
@@ -116,6 +116,7 @@ export default function ModuleSelector({ onSelectMode }) {
           transform: isTransitioning ? "translateY(-12px) scale(0.99)" : "translateY(0) scale(1)",
         }}
       >
+        <div className="animate-fadeSlideIn">
         {/* Editorial Heading */}
         <div className="mb-12 max-w-2xl">
           <h1
@@ -259,7 +260,7 @@ export default function ModuleSelector({ onSelectMode }) {
                 id="start-micropresentation-btn"
                 type="button"
                 onClick={handleStartSimulator}
-                className="cta"
+                className={`cta ${isTransitioning ? "loading" : ""}`}
                 style={{
                   background: "var(--paper)",
                   color: "var(--ink)",
@@ -274,19 +275,13 @@ export default function ModuleSelector({ onSelectMode }) {
                   fontFamily: "var(--b)",
                   fontWeight: 600,
                   transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
-                  transform: isTransitioning ? "scale(0.96)" : undefined,
-                  opacity: isTransitioning ? 0.85 : 1,
+                  transform: isTransitioning ? "scale(0.97)" : undefined,
+                  opacity: isTransitioning ? 0.9 : 1,
                 }}
               >
-                <span
-                  className="r2"
-                  style={{
-                    transform: isTransitioning ? "translateY(-50%)" : undefined,
-                    transition: "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
-                  }}
-                >
+                <span className="r2">
                   <i>Start simulator</i>
-                  <i aria-hidden="true">Starting simulator...</i>
+                  <i aria-hidden="true">{isTransitioning ? "Starting simulator..." : "Start simulator"}</i>
                 </span>
                 <svg
                   viewBox="0 0 10 10"
@@ -444,10 +439,11 @@ export default function ModuleSelector({ onSelectMode }) {
             </div>
           </div>
         </div>
+        </div>
       </main>
 
       {/* Footer System Info */}
-      <footer className="w-full max-w-6xl mx-auto px-6 py-6 border-t border-white/10 flex items-center justify-between">
+      <footer className="w-full max-w-6xl mx-auto px-6 py-6 border-t border-white/10 flex items-center justify-between animate-fadeSlideIn">
         <span style={{ fontFamily: "var(--m)", fontSize: "11px", color: "rgba(244, 241, 234, 0.4)", letterSpacing: "0.04em" }}>
           GROQ WHISPER-LARGE-V3 • MULTIMODAL VISION AI • MEDIAPIPE FACE TRACKING
         </span>

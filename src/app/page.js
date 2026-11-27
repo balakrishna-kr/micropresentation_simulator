@@ -9,12 +9,14 @@ export default function HomePage() {
 
   useEffect(() => {
     let isDestroyed = false;
+    let isStarting = false;
 
     // Add landing-page class to body for scroll locking
     document.documentElement.classList.add("landing-page");
     document.body.classList.add("landing-page");
 
     const START_URL = "/service";
+    router.prefetch(START_URL);
     const $ = (s) => document.querySelector(s);
     const $$ = (s) => [...document.querySelectorAll(s)];
 
@@ -211,7 +213,7 @@ export default function HomePage() {
       const mx = -(sw - W) * fx + 0.906 * sw,
         my = -(sh - H) * fy + 0.832 * sh,
         key = mx.toFixed(0) + "," + my.toFixed(0);
-      if (key !== lastMark && mark) {
+      if (key !== lastMark && mark && !isStarting) {
         lastMark = key;
         mark.style.transform =
           "translate(" +
@@ -455,30 +457,31 @@ export default function HomePage() {
       tt = setTimeout(() => toastEl.classList.remove("show"), 2600);
     };
 
-    let isStarting = false;
     function start(e) {
       if (isStarting) return;
       if (START_URL) {
         isStarting = true;
-        const btn = e?.currentTarget;
+        const btn = e?.currentTarget || $(".start");
         if (btn) {
-          const r2 = btn.querySelector(".r2");
-          if (r2) {
-            r2.style.transform = "translateY(-50%)";
-          }
+          btn.classList.add("loading");
+          btn.style.transform = "scale(0.97)";
+          btn.style.transition = "transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)";
         }
-        document.body.style.transition = "opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)";
-        document.body.style.opacity = "0";
-        document.body.style.transform = "scale(0.985)";
+
+        const vid = $("#vid");
+        if (vid) {
+          vid.classList.add("is-leaving");
+        }
+
+        clearTimeout(et);
+        hooks.forEach((h) => h.off());
+        window.removeEventListener("wheel", onWheel);
+        window.removeEventListener("keydown", onKeyDown);
 
         setTimeout(() => {
-          document.documentElement.classList.remove("landing-page");
-          document.body.classList.remove("landing-page");
-          document.body.style.opacity = "";
-          document.body.style.transform = "";
-          document.body.style.transition = "";
-          window.removeEventListener("wheel", onWheel);
-          router.push(START_URL);
+          if (!isDestroyed) {
+            router.push(START_URL);
+          }
         }, 360);
         return;
       }

@@ -133,7 +133,7 @@ export default function ConfigPanel({ onStart, onBack }) {
   return (
     <div className="w-full min-h-screen bg-[#0E0F12] text-[#F4F1EA] selection:bg-white/10 selection:text-white flex flex-col relative pb-32">
       {/* Top Fixed Header */}
-      <header className="w-full max-w-6xl mx-auto px-6 pt-8 pb-4 flex items-center justify-between">
+      <header className="w-full max-w-6xl mx-auto px-6 pt-8 pb-4 flex items-center justify-between animate-fadeSlideIn">
         <div className="flex items-center gap-3">
           <div
             style={{
@@ -227,7 +227,7 @@ export default function ConfigPanel({ onStart, onBack }) {
       </header>
 
       {/* Main Form Container - Generous spacing & full vertical scroll */}
-      <main className="w-full max-w-5xl mx-auto px-6 pt-8 pb-48 flex-1">
+      <main className="w-full max-w-5xl mx-auto px-6 pt-8 pb-48 flex-1 animate-fadeSlideIn">
         {/* Clean Editorial Title Section - NO OVERLAP */}
         <div className="mb-10">
           <span
@@ -692,7 +692,7 @@ export default function ConfigPanel({ onStart, onBack }) {
           type="button"
           onClick={handleStart}
           disabled={isStarting}
-          className="cta"
+          className={`cta ${isStarting ? "loading" : ""}`}
           style={{
             background: "var(--paper)",
             color: "var(--ink)",
@@ -712,15 +712,9 @@ export default function ConfigPanel({ onStart, onBack }) {
             transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
           }}
         >
-          <span
-            className="r2"
-            style={{
-              transform: isStarting ? "translateY(-50%)" : undefined,
-              transition: "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
-            }}
-          >
+          <span className="r2">
             <i>Start Simulator Round</i>
-            <i aria-hidden="true">Launching Studio...</i>
+            <i aria-hidden="true">{isStarting ? "Launching Studio..." : "Start Simulator Round"}</i>
           </span>
           <svg
             viewBox="0 0 10 10"
