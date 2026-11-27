@@ -440,18 +440,17 @@ export function useRoundStateMachine({
       setEvaluation(evalText);
       setScore(evalScore);
       addAiLog(`Evaluation SUCCESS: Final Score ${evalScore}/10 compiled`, "success");
-      setStatusMessage("Evaluation complete — review your score & analysis below.");
+      setStatusMessage("AI is reading your executive evaluation...");
 
       try {
-        await speechSynthesis.speak(
-          `Your evaluation is complete. You received an overall score of ${evalScore} out of 10. Review your comprehensive performance dossier below.`
-        );
+        await speechSynthesis.speak(evalText);
       } catch (speechErr) {
         console.warn("Evaluation speech playback notice:", speechErr);
       }
 
       if (abortRef.current) return;
 
+      setStatusMessage("Evaluation complete — review your score & analysis below.");
       addAiLog("Session evaluation complete. Detailed dossier ready for review.", "success");
       // Keep evaluation on screen permanently until candidate clicks to start another session
     } catch (error) {
@@ -522,7 +521,8 @@ export function useRoundStateMachine({
     setIsTranscribing(false);
     setStatusMessage("");
     addAiLog("Session aborted by candidate", "warn");
-  }, [clearTimer, mediaRecorder, speechSynthesis, addAiLog, visionTracking]);
+    if (onComplete) onComplete();
+  }, [clearTimer, mediaRecorder, speechSynthesis, addAiLog, visionTracking, onComplete]);
 
   const visionTrackingRef = useRef(visionTracking);
   useEffect(() => {

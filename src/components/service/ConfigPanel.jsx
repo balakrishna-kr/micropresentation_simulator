@@ -97,6 +97,7 @@ export default function ConfigPanel({ onStart, onBack }) {
   const [presentTime, setPresentTime] = useState(TIMER_DEFAULTS.presentTime);
   const [selectedTopicId, setSelectedTopicId] = useState(TOPICS[0].id);
   const [randomMode, setRandomMode] = useState(false);
+  const [isStarting, setIsStarting] = useState(false);
 
   const handleTopicSelect = (id) => {
     setRandomMode(false);
@@ -121,7 +122,10 @@ export default function ConfigPanel({ onStart, onBack }) {
       return;
     }
 
-    onStart({ prepTime, presentTime, topic });
+    setIsStarting(true);
+    setTimeout(() => {
+      onStart({ prepTime, presentTime, topic });
+    }, 350);
   };
 
   const activeTopic = TOPICS.find((t) => t.id === selectedTopicId);
@@ -687,6 +691,7 @@ export default function ConfigPanel({ onStart, onBack }) {
           id="start-round-btn"
           type="button"
           onClick={handleStart}
+          disabled={isStarting}
           className="cta"
           style={{
             background: "var(--paper)",
@@ -696,19 +701,37 @@ export default function ConfigPanel({ onStart, onBack }) {
             fontSize: "14px",
             fontWeight: 700,
             border: "none",
-            cursor: "pointer",
+            cursor: isStarting ? "default" : "pointer",
             display: "inline-flex",
             alignItems: "center",
             gap: "10px",
             flexShrink: 0,
             boxShadow: "0 4px 16px rgba(0,0,0,0.3)",
+            opacity: isStarting ? 0.85 : 1,
+            transform: isStarting ? "scale(0.97)" : undefined,
+            transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
           }}
         >
-          <span className="r2">
+          <span
+            className="r2"
+            style={{
+              transform: isStarting ? "translateY(-50%)" : undefined,
+              transition: "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
+            }}
+          >
             <i>Start Simulator Round</i>
-            <i aria-hidden="true">Start Simulator Round</i>
+            <i aria-hidden="true">Launching Studio...</i>
           </span>
-          <svg viewBox="0 0 10 10" width="10" height="10" fill="currentColor">
+          <svg
+            viewBox="0 0 10 10"
+            width="10"
+            height="10"
+            fill="currentColor"
+            style={{
+              transform: isStarting ? "translateX(4px)" : "none",
+              transition: "transform 0.3s ease",
+            }}
+          >
             <path d="M2 1l7 4-7 4z" />
           </svg>
         </button>

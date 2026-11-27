@@ -455,12 +455,31 @@ export default function HomePage() {
       tt = setTimeout(() => toastEl.classList.remove("show"), 2600);
     };
 
-    function start() {
+    let isStarting = false;
+    function start(e) {
+      if (isStarting) return;
       if (START_URL) {
-        document.documentElement.classList.remove("landing-page");
-        document.body.classList.remove("landing-page");
-        window.removeEventListener("wheel", onWheel);
-        router.push(START_URL);
+        isStarting = true;
+        const btn = e?.currentTarget;
+        if (btn) {
+          const r2 = btn.querySelector(".r2");
+          if (r2) {
+            r2.style.transform = "translateY(-50%)";
+          }
+        }
+        document.body.style.transition = "opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)";
+        document.body.style.opacity = "0";
+        document.body.style.transform = "scale(0.985)";
+
+        setTimeout(() => {
+          document.documentElement.classList.remove("landing-page");
+          document.body.classList.remove("landing-page");
+          document.body.style.opacity = "";
+          document.body.style.transform = "";
+          document.body.style.transition = "";
+          window.removeEventListener("wheel", onWheel);
+          router.push(START_URL);
+        }, 360);
         return;
       }
       toast("Simulator link not connected yet");

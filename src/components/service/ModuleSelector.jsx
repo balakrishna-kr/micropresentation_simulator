@@ -1,7 +1,18 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
 
 export default function ModuleSelector({ onSelectMode }) {
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  const handleStartSimulator = (e) => {
+    if (e) e.stopPropagation();
+    if (isTransitioning) return;
+    setIsTransitioning(true);
+    setTimeout(() => {
+      onSelectMode("presentation");
+    }, 400);
+  };
   return (
     <div className="w-full min-h-screen bg-[#0E0F12] text-[#F4F1EA] flex flex-col justify-between selection:bg-white/10 selection:text-white relative pb-16">
       {/* Top Header Bar */}
@@ -97,7 +108,14 @@ export default function ModuleSelector({ onSelectMode }) {
       </header>
 
       {/* Main Content Area */}
-      <main className="w-full max-w-6xl mx-auto px-6 py-10 flex-1 flex flex-col justify-center">
+      <main
+        className="w-full max-w-6xl mx-auto px-6 py-10 flex-1 flex flex-col justify-center"
+        style={{
+          transition: "opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
+          opacity: isTransitioning ? 0 : 1,
+          transform: isTransitioning ? "translateY(-12px) scale(0.99)" : "translateY(0) scale(1)",
+        }}
+      >
         {/* Editorial Heading */}
         <div className="mb-12 max-w-2xl">
           <h1
@@ -127,7 +145,7 @@ export default function ModuleSelector({ onSelectMode }) {
           {/* Card 1: Micro-Presentation (Active) */}
           <div
             id="module-presentation"
-            onClick={() => onSelectMode("presentation")}
+            onClick={handleStartSimulator}
             className="group cursor-pointer rounded-2xl p-8 transition-all duration-300 relative flex flex-col justify-between"
             style={{
               background: "#121316",
@@ -238,7 +256,9 @@ export default function ModuleSelector({ onSelectMode }) {
             {/* Card Action Row */}
             <div className="pt-6 border-t border-white/10 flex items-center justify-between">
               <button
+                id="start-micropresentation-btn"
                 type="button"
+                onClick={handleStartSimulator}
                 className="cta"
                 style={{
                   background: "var(--paper)",
@@ -247,20 +267,37 @@ export default function ModuleSelector({ onSelectMode }) {
                   fontSize: "14px",
                   borderRadius: "99px",
                   border: "none",
-                  cursor: "pointer",
+                  cursor: isTransitioning ? "default" : "pointer",
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "10px",
                   fontFamily: "var(--b)",
                   fontWeight: 600,
-                  transition: "all 0.3s",
+                  transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
+                  transform: isTransitioning ? "scale(0.96)" : undefined,
+                  opacity: isTransitioning ? 0.85 : 1,
                 }}
               >
-                <span className="r2">
+                <span
+                  className="r2"
+                  style={{
+                    transform: isTransitioning ? "translateY(-50%)" : undefined,
+                    transition: "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
+                  }}
+                >
                   <i>Start simulator</i>
-                  <i aria-hidden="true">Start simulator</i>
+                  <i aria-hidden="true">Starting simulator...</i>
                 </span>
-                <svg viewBox="0 0 10 10" width="10" height="10" fill="currentColor">
+                <svg
+                  viewBox="0 0 10 10"
+                  width="10"
+                  height="10"
+                  fill="currentColor"
+                  style={{
+                    transform: isTransitioning ? "translateX(4px)" : "none",
+                    transition: "transform 0.3s ease",
+                  }}
+                >
                   <path d="M2 1l7 4-7 4z" />
                 </svg>
               </button>

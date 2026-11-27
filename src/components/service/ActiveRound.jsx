@@ -7,7 +7,13 @@ import TranscriptBox from "./TranscriptBox";
 import PhaseIndicator from "./PhaseIndicator";
 import AiModelDiagnostics from "./AiModelDiagnostics";
 
-export default function ActiveRound({ stateMachine, config, mediaRecorder }) {
+export default function ActiveRound({
+  stateMachine,
+  config,
+  mediaRecorder,
+  onReturnToModes,
+  onRepeat,
+}) {
   const cameraRef = useRef(null);
   const [evalTab, setEvalTab] = useState("report");
 
@@ -31,6 +37,22 @@ export default function ActiveRound({ stateMachine, config, mediaRecorder }) {
     finishPresentationEarly,
     abortRound,
   } = stateMachine;
+
+  const handleEndSession = () => {
+    abortRound();
+    if (onReturnToModes) {
+      onReturnToModes();
+    }
+  };
+
+  const handleRepeatAssessment = () => {
+    abortRound();
+    if (onRepeat) {
+      onRepeat();
+    } else if (onReturnToModes) {
+      onReturnToModes();
+    }
+  };
 
   // Start stream on mount
   useEffect(() => {
@@ -129,7 +151,7 @@ export default function ActiveRound({ stateMachine, config, mediaRecorder }) {
         <button
           id="abort-round-btn"
           type="button"
-          onClick={abortRound}
+          onClick={handleEndSession}
           style={{
             fontFamily: "var(--m)",
             fontSize: "11px",
@@ -137,7 +159,7 @@ export default function ActiveRound({ stateMachine, config, mediaRecorder }) {
             textTransform: "uppercase",
             padding: "8px 16px",
             borderRadius: "99px",
-            background: "rgba(244, 241, 234, 0.06)",
+            background: "rgba(244, 241, 234, 0.08)",
             border: "1px solid rgba(244, 241, 234, 0.2)",
             color: "var(--paper)",
             cursor: "pointer",
@@ -786,32 +808,70 @@ export default function ActiveRound({ stateMachine, config, mediaRecorder }) {
               </div>
             )}
 
-            {/* Bottom Actions Bar - NEVER AUTO-DISMISSES */}
+            {/* Bottom Actions Bar: Repeat Assessment + Select Practice Mode */}
             <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <button
-                type="button"
-                onClick={abortRound}
-                className="cta"
-                style={{
-                  background: "var(--paper)",
-                  color: "var(--ink)",
-                  padding: "12px 28px",
-                  borderRadius: "99px",
-                  border: "none",
-                  cursor: "pointer",
-                  fontFamily: "var(--b)",
-                  fontWeight: 700,
-                  fontSize: "14px",
-                }}
-              >
-                <span className="r2">
-                  <i>Start Another Practice Session</i>
-                  <i aria-hidden="true">Start Another Practice Session</i>
-                </span>
-                <svg viewBox="0 0 10 10" width="10" height="10" fill="currentColor">
-                  <path d="M2 1l7 4-7 4z" />
-                </svg>
-              </button>
+              <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                {/* Button 1: Repeat Assessment */}
+                <button
+                  id="repeat-round-btn"
+                  type="button"
+                  onClick={handleRepeatAssessment}
+                  className="cta"
+                  style={{
+                    background: "var(--paper)",
+                    color: "var(--ink)",
+                    padding: "12px 26px",
+                    borderRadius: "99px",
+                    border: "none",
+                    cursor: "pointer",
+                    fontFamily: "var(--b)",
+                    fontWeight: 700,
+                    fontSize: "14px",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px",
+                  }}
+                >
+                  <span className="r2">
+                    <i>Repeat Assessment</i>
+                    <i aria-hidden="true">Repeat Assessment</i>
+                  </span>
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <polyline points="23 4 23 10 17 10" />
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                  </svg>
+                </button>
+
+                {/* Button 2: Choose Practice Mode */}
+                <button
+                  id="modes-page-btn"
+                  type="button"
+                  onClick={handleEndSession}
+                  style={{
+                    fontFamily: "var(--b)",
+                    fontWeight: 600,
+                    fontSize: "13.5px",
+                    padding: "11px 22px",
+                    borderRadius: "99px",
+                    background: "rgba(244, 241, 234, 0.08)",
+                    border: "1px solid rgba(244, 241, 234, 0.2)",
+                    color: "var(--paper)",
+                    cursor: "pointer",
+                    transition: "all 0.2s",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px",
+                  }}
+                >
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="14" width="7" height="7" rx="1" />
+                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                  </svg>
+                  Choose Practice Mode
+                </button>
+              </div>
 
               <span
                 style={{
@@ -820,7 +880,7 @@ export default function ActiveRound({ stateMachine, config, mediaRecorder }) {
                   color: "rgba(244, 241, 234, 0.5)",
                 }}
               >
-                Permanent Dossier • Click above when ready to practice again
+                Permanent Dossier • Click above when ready
               </span>
             </div>
           </div>

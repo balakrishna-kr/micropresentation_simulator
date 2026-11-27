@@ -36,6 +36,24 @@ export default function ServicePage() {
     return video;
   }, []);
 
+  // ─── Return to Modes Page ─────────────────────────
+  const handleReturnToModes = useCallback(() => {
+    mediaRecorder.stopPeriodicFrameCapture();
+    mediaRecorder.stopStream();
+    speechSynthesis.cancel();
+    setIsActive(false);
+    setConfig(null);
+    setMode(null);
+  }, [mediaRecorder, speechSynthesis]);
+
+  // ─── Repeat Presentation ──────────────────────────
+  const handleRepeatPresentation = useCallback(() => {
+    mediaRecorder.stopPeriodicFrameCapture();
+    mediaRecorder.stopStream();
+    speechSynthesis.cancel();
+    setIsActive(false);
+  }, [mediaRecorder, speechSynthesis]);
+
   // ─── Presentation State Machine ───────────────────
   const handlePresentationComplete = useCallback(() => {
     mediaRecorder.stopPeriodicFrameCapture();
@@ -156,6 +174,8 @@ export default function ServicePage() {
         stateMachine={presentationStateMachine}
         config={config}
         mediaRecorder={mediaRecorder}
+        onReturnToModes={handleReturnToModes}
+        onRepeat={handleRepeatPresentation}
       />
     );
   }
@@ -175,6 +195,7 @@ export default function ServicePage() {
         stateMachine={interviewStateMachine}
         config={config}
         mediaRecorder={mediaRecorder}
+        onReturnToModes={handleReturnToModes}
       />
     );
   }

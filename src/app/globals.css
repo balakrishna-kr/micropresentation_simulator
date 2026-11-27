@@ -982,45 +982,52 @@ body:not(.landing-page) .brand {
 }
 
 .topic-card.selected {
-    border-color: var(--acc);
+    border-color: rgba(244, 241, 234, 0.5);
     background: #1C1E24;
-    box-shadow: 0 0 20px rgba(255, 79, 31, 0.15);
+    box-shadow: 0 0 24px rgba(244, 241, 234, 0.12);
 }
 
-/* Range input styled with orange accent */
+/* Range input styled with luxury monochrome paper accent */
 input[type="range"] {
     -webkit-appearance: none;
     appearance: none;
     height: 6px;
-    background: rgba(244, 241, 234, 0.15);
-    border-radius: 3px;
+    background: rgba(244, 241, 234, 0.16);
+    border-radius: 99px;
     outline: none;
+    transition: background 0.2s;
+}
+
+input[type="range"]:hover {
+    background: rgba(244, 241, 234, 0.24);
 }
 
 input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
-    background: var(--acc);
+    background: var(--paper);
+    border: 2px solid #0E0F12;
     cursor: pointer;
-    box-shadow: 0 0 10px rgba(255, 79, 31, 0.4);
-    transition: transform 0.2s ease;
+    box-shadow: 0 0 14px rgba(244, 241, 234, 0.45), 0 2px 6px rgba(0, 0, 0, 0.6);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 input[type="range"]::-webkit-slider-thumb:hover {
-    transform: scale(1.2);
+    transform: scale(1.18);
+    box-shadow: 0 0 20px rgba(244, 241, 234, 0.7), 0 3px 8px rgba(0, 0, 0, 0.7);
 }
 
 input[type="range"]::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
-    background: var(--acc);
+    background: var(--paper);
+    border: 2px solid #0E0F12;
     cursor: pointer;
-    border: none;
-    box-shadow: 0 0 10px rgba(255, 79, 31, 0.4);
+    box-shadow: 0 0 14px rgba(244, 241, 234, 0.45), 0 2px 6px rgba(0, 0, 0, 0.6);
 }
 
 .file-upload {
@@ -1030,8 +1037,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .file-upload:hover {
-    border-color: var(--acc);
-    background: rgba(255, 79, 31, 0.04);
+    border-color: rgba(244, 241, 234, 0.4);
+    background: rgba(244, 241, 234, 0.05);
 }
 
 .eca-row {

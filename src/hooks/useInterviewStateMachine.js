@@ -740,18 +740,17 @@ export function useInterviewStateMachine({
       setEvaluation(evalText);
       setScore(evalScore);
       addAiLog(`Evaluation SUCCESS: Final Score ${evalScore}/10 compiled`, "success");
-      setStatusMessage("Evaluation complete — review your score & analysis below.");
+      setStatusMessage("AI is reading your interview evaluation...");
 
       try {
-        await aiSpeak(
-          `Your interview evaluation is complete. You received an overall score of ${evalScore} out of 10. Review your comprehensive performance breakdown below.`
-        );
+        await aiSpeak(evalText);
       } catch (speechErr) {
         console.warn("Evaluation speech playback warning:", speechErr);
       }
 
       if (abortRef.current) return;
 
+      setStatusMessage("Evaluation complete — review your score & analysis below.");
       addAiLog("Interview evaluation complete. Detailed dossier ready for review.", "success");
       // Keep evaluation on screen permanently until candidate chooses to return
     } catch (error) {
@@ -877,7 +876,8 @@ export function useInterviewStateMachine({
     setIsTranscribing(false);
     setStatusMessage("");
     addAiLog("Interview aborted by candidate", "warn");
-  }, [mediaRecorder, speechSynthesis, addAiLog, visionTracking]);
+    if (onComplete) onComplete();
+  }, [mediaRecorder, speechSynthesis, addAiLog, visionTracking, onComplete]);
 
   const visionTrackingRef = useRef(visionTracking);
   useEffect(() => {

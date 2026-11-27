@@ -10,6 +10,7 @@ export default function ActiveInterview({
   stateMachine,
   config,
   mediaRecorder,
+  onReturnToModes,
 }) {
   const cameraRef = useRef(null);
   const [evalTab, setEvalTab] = useState("report");
@@ -30,6 +31,11 @@ export default function ActiveInterview({
     confirmResponse,
     abortInterview,
   } = stateMachine;
+
+  const handleEndSession = () => {
+    abortInterview();
+    if (onReturnToModes) onReturnToModes();
+  };
 
   // Start stream on mount
   useEffect(() => {
@@ -141,11 +147,11 @@ export default function ActiveInterview({
           </div>
           <button
             id="abort-interview-btn"
-            onClick={abortInterview}
+            onClick={handleEndSession}
             className="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition-colors"
             style={{
               fontFamily: "var(--m)",
-              background: "rgba(244, 241, 234, 0.06)",
+              background: "rgba(244, 241, 234, 0.08)",
               border: "1px solid rgba(244, 241, 234, 0.2)",
               color: "var(--paper)",
             }}
@@ -685,7 +691,7 @@ export default function ActiveInterview({
             <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
               <button
                 type="button"
-                onClick={abortInterview}
+                onClick={handleEndSession}
                 className="cta"
                 style={{
                   background: "var(--paper)",
@@ -700,8 +706,8 @@ export default function ActiveInterview({
                 }}
               >
                 <span className="r2">
-                  <i>Finish &amp; Return</i>
-                  <i aria-hidden="true">Finish &amp; Return</i>
+                  <i>Choose Practice Mode</i>
+                  <i aria-hidden="true">Choose Practice Mode</i>
                 </span>
                 <svg viewBox="0 0 10 10" aria-hidden="true">
                   <path d="M2 1l7 4-7 4z" />
