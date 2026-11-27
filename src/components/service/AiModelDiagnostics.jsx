@@ -213,7 +213,7 @@ export default function AiModelDiagnostics({
                   style={{ color: "rgba(244, 241, 234, 0.75)" }}
                 >
                   <span style={{ color: "rgba(244, 241, 234, 0.5)" }}>
-                    [{new Date(log.timestamp || Date.now()).toLocaleTimeString()}]
+                    [{log.timestamp ? new Date(log.timestamp).toLocaleTimeString() : log.time || "Live"}]
                   </span>{" "}
                   {log.message || JSON.stringify(log)}
                 </div>
