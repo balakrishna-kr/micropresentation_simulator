@@ -1,39 +1,33 @@
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import DeviceGate from "@/components/DeviceGate";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata = {
-  title: "AI Admissions Coach | Practice Micro-Presentations & Personal Interviews",
+  title: "AI Simulator: practice micropresentations with AI",
   description:
-    "Practice college micro-presentation and personal interview rounds with real-time AI analysis of your speech, facial expressions, and body language. Free AI-powered admissions coach for Indian undergraduate Management admissions.",
+    "An AI micropresentation simulator. It interviews you, times you, watches you speak, then scores you out of 10. Real-time AI analysis of speech, facial expressions, and body language.",
   keywords: [
+    "AI simulator",
     "micro presentation",
-    "personal interview",
-    "Management admission",
     "presentation practice",
     "AI coach",
     "speech analysis",
     "interview practice",
+    "management admissions",
   ],
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body>
         <DeviceGate>{children}</DeviceGate>
       </body>
     </html>

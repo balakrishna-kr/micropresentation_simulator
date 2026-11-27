@@ -6,16 +6,8 @@ export default function Timer({ timeRemaining, totalTime, phase }) {
   const progress = totalTime > 0 ? timeRemaining / totalTime : 0;
   const dashOffset = circumference * (1 - progress);
 
-  // Color based on remaining time percentage
-  let strokeColor = "#34d399"; // emerald
-  let textColor = "text-emerald-400";
-  if (progress < 0.25) {
-    strokeColor = "#f87171"; // red
-    textColor = "text-red-400";
-  } else if (progress < 0.5) {
-    strokeColor = "#fbbf24"; // amber
-    textColor = "text-amber-400";
-  }
+  // Pure luxury monochrome palette: pristine paper ivory ring
+  const strokeColor = "#F4F1EA";
 
   const minutes = Math.floor(timeRemaining / 60);
   const seconds = timeRemaining % 60;
@@ -31,7 +23,7 @@ export default function Timer({ timeRemaining, totalTime, phase }) {
             cy="100"
             r={radius}
             fill="none"
-            stroke="rgba(255,255,255,0.05)"
+            stroke="rgba(244, 241, 234, 0.1)"
             strokeWidth="8"
           />
           {/* Progress circle */}
@@ -46,15 +38,29 @@ export default function Timer({ timeRemaining, totalTime, phase }) {
             strokeDasharray={circumference}
             strokeDashoffset={dashOffset}
             className="timer-circle"
-            style={{ filter: `drop-shadow(0 0 8px ${strokeColor}40)` }}
+            style={{ filter: `drop-shadow(0 0 10px ${strokeColor}60)` }}
           />
         </svg>
+
         {/* Center text */}
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className={`text-4xl font-bold font-mono ${textColor}`}>
+          <span
+            className="text-4xl font-bold"
+            style={{
+              fontFamily: "var(--m)",
+              color: strokeColor,
+              letterSpacing: "-0.03em",
+            }}
+          >
             {display}
           </span>
-          <span className="text-xs text-slate-500 uppercase tracking-wider mt-1">
+          <span
+            className="text-[11px] uppercase tracking-wider mt-1"
+            style={{
+              fontFamily: "var(--m)",
+              color: "rgba(244, 241, 234, 0.6)",
+            }}
+          >
             {phase}
           </span>
         </div>
@@ -62,8 +68,17 @@ export default function Timer({ timeRemaining, totalTime, phase }) {
 
       {/* Danger pulse when < 10 seconds */}
       {timeRemaining > 0 && timeRemaining <= 10 && (
-        <div className="mt-3 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-medium animate-pulse">
-          ⚠️ Time running out!
+        <div
+          className="mt-3 px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-2"
+          style={{
+            background: "rgba(244, 241, 234, 0.08)",
+            border: "1px solid rgba(244, 241, 234, 0.25)",
+            color: "var(--paper)",
+            fontFamily: "var(--m)",
+          }}
+        >
+          <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+          <span>TIME RUNNING OUT</span>
         </div>
       )}
     </div>

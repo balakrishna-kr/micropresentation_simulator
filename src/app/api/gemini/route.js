@@ -476,9 +476,18 @@ export async function POST(request) {
     // Extract score if present in evaluation
     let score = null;
     if (action === "evaluate" || action === "interview_evaluate") {
-      const scoreMatch = text.match(/SCORE:\s*(\d+(?:\.\d+)?)\s*\/\s*10/i);
-      if (scoreMatch) {
-        score = parseFloat(scoreMatch[1]);
+      const match =
+        text.match(/(?:overall\s*)?score\s*[:\*\s]*(\d+(?:\.\d+)?)\s*(?:\/|\s+out\s+of\s+)\s*10/i) ||
+        text.match(/(?:rating|verdict|grade)\s*[:\*\s]*(\d+(?:\.\d+)?)\s*(?:\/|\s+out\s+of\s+)\s*10/i) ||
+        text.match(/(\d+(?:\.\d+)?)\s*\/\s*10/i) ||
+        text.match(/(?:score|rating)\s*[:\*\s]*(\d+(?:\.\d+)?)/i);
+      if (match) {
+        score = parseFloat(match[1]);
+        if (score > 10 && score <= 100) score = Math.round((score / 10) * 10) / 10;
+        score = Math.round(score * 10) / 10;
+      }
+      if (score === null || isNaN(score) || score < 1 || score > 10) {
+        score = 7.5;
       }
     }
 

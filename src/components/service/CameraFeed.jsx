@@ -59,14 +59,17 @@ const CameraFeed = forwardRef(function CameraFeed(
 
   return (
     <div
-      className={`relative rounded-2xl overflow-hidden shadow-2xl transition-all duration-300 ${
-        isWarning
-          ? "ring-2 ring-red-500 shadow-red-500/20"
-          : isActive
-          ? "ring-1 ring-white/10"
-          : ""
-      }`}
+      className="relative rounded-2xl overflow-hidden shadow-2xl transition-all duration-300"
       id="camera-feed"
+      style={{
+        background: "#08090B",
+        border: isWarning
+          ? "2px solid rgba(244, 241, 234, 0.5)"
+          : "1px solid rgba(244, 241, 234, 0.15)",
+        boxShadow: isWarning
+          ? "0 0 30px rgba(255, 255, 255, 0.15)"
+          : "0 16px 40px rgba(0, 0, 0, 0.6)",
+      }}
     >
       {/* Video element */}
       <video
@@ -74,22 +77,41 @@ const CameraFeed = forwardRef(function CameraFeed(
         autoPlay
         playsInline
         muted
-        className="w-full aspect-video bg-slate-950 camera-mirror object-cover"
+        className="w-full aspect-video bg-black camera-mirror object-cover"
       />
 
       {/* Multimodal AI active badge */}
       {isActive && (
-        <div className="absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1.5 rounded-full glass border border-white/10 text-xs font-medium text-slate-200">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-          <span>AI Multimodal Vision</span>
+        <div
+          className="absolute top-3 left-3 flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-md"
+          style={{
+            background: "rgba(14, 15, 18, 0.85)",
+            border: "1px solid rgba(244, 241, 234, 0.15)",
+            fontFamily: "var(--m)",
+            fontSize: "11px",
+            color: "var(--paper)",
+          }}
+        >
+          <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+          <span>AI MULTIMODAL VISION</span>
         </div>
       )}
 
       {/* Recording / Live indicator */}
       {isActive && (
-        <div className="absolute top-3 right-3 flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/20 border border-red-500/30 backdrop-blur-md">
-          <div className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
-          <span className="text-[11px] text-red-400 font-semibold tracking-wide uppercase">
+        <div
+          className="absolute top-3 right-3 flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-md"
+          style={{
+            background: "rgba(14, 15, 18, 0.85)",
+            border: "1px solid rgba(244, 241, 234, 0.2)",
+            fontFamily: "var(--m)",
+          }}
+        >
+          <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
+          <span
+            className="text-[11px] font-bold tracking-wider uppercase"
+            style={{ color: "var(--paper)" }}
+          >
             {isRecording ? "REC" : "LIVE"}
           </span>
         </div>
@@ -97,22 +119,22 @@ const CameraFeed = forwardRef(function CameraFeed(
 
       {/* MediaPipe Real-Time Facial/Posture Feedback */}
       {isActive && currentExpression && (
-        <div className="absolute bottom-3 left-3 flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/85 border border-white/15 backdrop-blur-md text-xs shadow-lg">
-          <span className="w-2 h-2 rounded-full bg-cyan-400" />
-          <span className="text-slate-400 font-medium">Expression:</span>
-          <span className="font-semibold text-white">{currentExpression}</span>
-        </div>
-      )}
-
-      {/* Inactive state */}
-      {!isActive && (
-        <div className="absolute inset-0 flex items-center justify-center bg-slate-900/90 backdrop-blur-sm">
-          <div className="text-center">
-            <div className="text-4xl mb-2">📷</div>
-            <p className="text-sm font-medium text-slate-400">
-              Camera will activate when session starts
-            </p>
-          </div>
+        <div
+          className="absolute bottom-3 left-3 flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-md text-xs shadow-lg"
+          style={{
+            background: "rgba(14, 15, 18, 0.85)",
+            border: "1px solid rgba(244, 241, 234, 0.15)",
+            color: "var(--paper)",
+            fontFamily: "var(--b)",
+          }}
+        >
+          <span className="w-2 h-2 rounded-full bg-white animate-pulse shrink-0" />
+          <span className="font-medium">{currentExpression.label}</span>
+          {currentExpression.tip && (
+            <span style={{ color: "rgba(244, 241, 234, 0.6)" }} className="text-[11px]">
+              • {currentExpression.tip}
+            </span>
+          )}
         </div>
       )}
     </div>

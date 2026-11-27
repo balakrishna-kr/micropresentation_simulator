@@ -188,14 +188,26 @@ export function useRoundStateMachine({
     clearTimer();
     speechSynthesis.cancel();
     setPhase(PHASES.PRESENTATION);
-    setStatusMessage("Present your topic — recording audio and video");
+    setStatusMessage("Your preparation time ended — listen to interviewer");
     setLatestTranscript("");
-    addAiLog("Presentation phase started: recording live video & audio", "info");
+    addAiLog("Preparation ended. Announcing presentation start...", "info");
 
     const videoEl = getVideoElement ? getVideoElement() : null;
     if (videoEl && !visionTracking.isReady) {
       visionTracking.initTracking(videoEl);
     }
+
+    // Announce first: time starts ONLY after AI speech finishes
+    try {
+      await speechSynthesis.speak("Your preparation time ended. Your time starts now!");
+    } catch (e) {
+      console.warn("Speech playback error:", e);
+    }
+
+    if (abortRef.current) return;
+
+    setStatusMessage("Present your topic — recording audio and video");
+    addAiLog("Presentation timer started: recording live video & audio", "info");
 
     try {
       await mediaRecorder.startRecording();
@@ -206,12 +218,6 @@ export function useRoundStateMachine({
     startCountdown(config.presentTime || 60, () => {
       actionsRef.current.finishPresentation?.();
     });
-
-    try {
-      await speechSynthesis.speak("Preparation time is over. Time starts now!");
-    } catch (e) {
-      console.warn("Speech playback error:", e);
-    }
   }, [speechSynthesis, mediaRecorder, config, startCountdown, addAiLog, getVideoElement, visionTracking, clearTimer]);
 
   const finishPresentation = useCallback(async () => {
@@ -434,25 +440,26 @@ export function useRoundStateMachine({
       setEvaluation(evalText);
       setScore(evalScore);
       addAiLog(`Evaluation SUCCESS: Final Score ${evalScore}/10 compiled`, "success");
-      setStatusMessage("AI is reading your executive evaluation...");
+      setStatusMessage("Evaluation complete — review your score & analysis below.");
 
-      await speechSynthesis.speak(evalText);
+      try {
+        await speechSynthesis.speak(
+          `Your evaluation is complete. You received an overall score of ${evalScore} out of 10. Review your comprehensive performance dossier below.`
+        );
+      } catch (speechErr) {
+        console.warn("Evaluation speech playback notice:", speechErr);
+      }
 
       if (abortRef.current) return;
 
-      setStatusMessage("Evaluation complete — session finished.");
-      addAiLog("Session successfully completed", "success");
-      setTimeout(() => {
-        if (onComplete) onComplete();
-      }, 3000);
+      addAiLog("Session evaluation complete. Detailed dossier ready for review.", "success");
+      // Keep evaluation on screen permanently until candidate clicks to start another session
     } catch (error) {
       console.error("Error generating evaluation:", error);
       addAiLog(`Evaluation error: ${error.message}`, "error");
-      setStatusMessage("Error generating evaluation. Please try again.");
-      setEvaluation("We encountered an error generating your evaluation. Please try again.");
-      setTimeout(() => {
-        if (onComplete) onComplete();
-      }, 5000);
+      setStatusMessage("Error generating evaluation. Please review your performance or start a new round.");
+      setEvaluation("We encountered an error contacting the evaluator. Your session transcript and telemetry were recorded. You may start another practice round.");
+      // Never auto-dismiss or refresh on error — allow candidate to review and exit manually
     }
   }, [speechSynthesis, mediaRecorder, config, onComplete, addAiLog, visionTracking]);
 

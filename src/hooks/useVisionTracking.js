@@ -56,19 +56,19 @@ export function useVisionTracking() {
 
     // Order matters: check most expressive states first
     // Thresholds tuned low — webcam blendshape scores are typically subtle (0.05–0.3)
-    if (avgSmile > 0.2) return "😊 Confident";
-    if (avgSmile > 0.1 && avgCheekSquint > 0.06) return "😄 Engaged";
-    if (avgSmile > 0.08 && jawOpen > 0.08) return "😄 Engaged";
-    if (avgEyeWide > 0.2 && browInnerUp > 0.12) return "😲 Surprised";
-    if (avgBrowDown > 0.15 && avgFrown > 0.1) return "😟 Nervous";
-    if (avgFrown > 0.15 || avgMouthPress > 0.22) return "😐 Tense";
-    if (avgBrowDown > 0.1) return "🤔 Focused";
-    if (jawOpen > 0.1) return "🗣️ Speaking";
-    if (browInnerUp > 0.08) return "🤔 Thinking";
-    if (avgSmile > 0.03 && avgCheekSquint > 0.03) return "😌 At Ease";
-    if (avgSmile > 0.03) return "🙂 Calm";
-    if (avgEyeWide > 0.08 || browInnerUp > 0.05) return "👀 Attentive";
-    return "😶 Neutral";
+    if (avgSmile > 0.2) return "Confident";
+    if (avgSmile > 0.1 && avgCheekSquint > 0.06) return "Engaged";
+    if (avgSmile > 0.08 && jawOpen > 0.08) return "Engaged";
+    if (avgEyeWide > 0.2 && browInnerUp > 0.12) return "Surprised";
+    if (avgBrowDown > 0.15 && avgFrown > 0.1) return "Nervous";
+    if (avgFrown > 0.15 || avgMouthPress > 0.22) return "Tense";
+    if (avgBrowDown > 0.1) return "Focused";
+    if (jawOpen > 0.1) return "Speaking";
+    if (browInnerUp > 0.08) return "Thinking";
+    if (avgSmile > 0.03 && avgCheekSquint > 0.03) return "At Ease";
+    if (avgSmile > 0.03) return "Calm";
+    if (avgEyeWide > 0.08 || browInnerUp > 0.05) return "Attentive";
+    return "Neutral";
   };
 
   /**

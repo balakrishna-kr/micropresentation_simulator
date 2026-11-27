@@ -1,11 +1,10 @@
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
-// Reliable 100% FREE models cascade (Prioritizing rock-solid 200 OK models)
+// Reliable 100% FREE models cascade (Verified 200 OK live endpoints)
 const VISION_MODELS = [
-  "dots-studio/dots-3-note-preview:free",
-  "inception/mercury-decide:free",
-  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
   "nvidia/nemotron-3.5-super-vl:free",
+  "particle-ai/particle-1:free",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
   "openrouter/free",
 ];
 

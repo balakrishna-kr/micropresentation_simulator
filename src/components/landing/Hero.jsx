@@ -20,7 +20,7 @@ export default function Hero() {
       <div className="relative z-10 max-w-5xl mx-auto text-center">
         {/* Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-slate-300 mb-8 animate-fade-in-up">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
           AI-Powered Presentation &amp; Interview Coach
         </div>
 

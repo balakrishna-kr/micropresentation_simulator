@@ -740,25 +740,25 @@ export function useInterviewStateMachine({
       setEvaluation(evalText);
       setScore(evalScore);
       addAiLog(`Evaluation SUCCESS: Final Score ${evalScore}/10 compiled`, "success");
-      setStatusMessage("AI is reading your interview evaluation...");
+      setStatusMessage("Evaluation complete — review your score & analysis below.");
 
-      await aiSpeak(evalText);
+      try {
+        await aiSpeak(
+          `Your interview evaluation is complete. You received an overall score of ${evalScore} out of 10. Review your comprehensive performance breakdown below.`
+        );
+      } catch (speechErr) {
+        console.warn("Evaluation speech playback warning:", speechErr);
+      }
 
       if (abortRef.current) return;
 
-      setStatusMessage("Evaluation complete — interview finished.");
-      addAiLog("Interview session successfully completed", "success");
-      setTimeout(() => {
-        if (onComplete) onComplete();
-      }, 3000);
+      addAiLog("Interview evaluation complete. Detailed dossier ready for review.", "success");
+      // Keep evaluation on screen permanently until candidate chooses to return
     } catch (error) {
       console.error("Error generating evaluation:", error);
       addAiLog(`Evaluation error: ${error.message}`, "error");
       setStatusMessage("Error generating evaluation. Please try again.");
       setEvaluation("We encountered an error generating your evaluation. Please try again.");
-      setTimeout(() => {
-        if (onComplete) onComplete();
-      }, 5000);
     }
   }, [aiSpeak, mediaRecorder, config, onComplete, addAiLog, visionTracking]);
 

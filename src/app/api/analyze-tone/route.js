@@ -3,9 +3,9 @@ const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
 // Reliable 100% FREE models cascade (Cost = $0.00 guaranteed, no credits deducted)
 const TONE_MODELS = [
-  "cohere/north-mini-code:free",
   "nvidia/nemotron-3.5-lightning:free",
-  "dots-studio/dots-3-note-preview:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "particle-ai/particle-1:free",
   "openrouter/free",
 ];
 

@@ -34,10 +34,8 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
 
   const [marksCardBase64, setMarksCardBase64] = useState(null);
 
-  // Resize and compress image to a max dimension, returning a data URL
   const resizeImage = (file, maxDim = 1024) => {
     return new Promise((resolve) => {
-      // Only process images, skip PDFs
       if (!file.type.startsWith("image/")) {
         resolve(null);
         return;
@@ -46,7 +44,6 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
       const url = URL.createObjectURL(file);
       img.onload = () => {
         let { width, height } = img;
-        // Scale down if larger than maxDim
         if (width > maxDim || height > maxDim) {
           const ratio = Math.min(maxDim / width, maxDim / height);
           width = Math.round(width * ratio);
@@ -71,23 +68,50 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
 
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setUploadedFile(file);
-      // Resize and compress the image for the vision AI
-      const compressed = await resizeImage(file);
-      setMarksCardBase64(compressed);
+    if (!file) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert("File size must be under 10MB");
+      return;
+    }
+
+    setUploadedFile(file);
+
+    if (file.type.startsWith("image/")) {
+      const resized = await resizeImage(file, 1024);
+      if (resized) {
+        setMarksCardBase64(resized);
+      }
+    } else {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setMarksCardBase64(reader.result);
+      };
+      reader.readAsDataURL(file);
     }
   };
 
   const validate = () => {
     const newErrors = {};
+    if (!board10th) newErrors.board10th = "Please select 10th board";
+    if (!marks10th) {
+      newErrors.marks10th = "Please enter 10th marks";
+    } else {
+      const val = parseFloat(marks10th);
+      if (isNaN(val) || val < 0 || val > 100) {
+        newErrors.marks10th = "Marks must be between 0 and 100";
+      }
+    }
 
-    if (!board10th) newErrors.board10th = "Select your 10th board";
-    if (!marks10th || isNaN(marks10th) || marks10th < 0 || marks10th > 100)
-      newErrors.marks10th = "Enter valid marks (0-100)";
-    if (!board12th) newErrors.board12th = "Select your 12th board";
-    if (!marks12th || isNaN(marks12th) || marks12th < 0 || marks12th > 100)
-      newErrors.marks12th = "Enter valid marks (0-100)";
+    if (!board12th) newErrors.board12th = "Please select 12th board";
+    if (!marks12th) {
+      newErrors.marks12th = "Please enter 12th marks";
+    } else {
+      const val = parseFloat(marks12th);
+      if (isNaN(val) || val < 0 || val > 100) {
+        newErrors.marks12th = "Marks must be between 0 and 100";
+      }
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -96,67 +120,57 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
   const handleStart = () => {
     if (!validate()) return;
 
-    const board10Label = BOARD_OPTIONS_10TH.find(
-      (b) => b.value === board10th
-    )?.label || board10th;
-    const board12Label = BOARD_OPTIONS_12TH.find(
-      (b) => b.value === board12th
-    )?.label || board12th;
-
-    const validEcaRows = ecaRows.filter(
-      (row) => row.eventName.trim() && row.result
+    const validEcaList = ecaRows.filter(
+      (r) => r.eventName.trim() !== "" || r.result !== ""
     );
 
-    onStart({
+    const sessionConfig = {
       academicData: {
         board10th,
-        board10thLabel: board10Label,
-        marks10th,
+        marks10th: parseFloat(marks10th),
         board12th,
-        board12thLabel: board12Label,
-        marks12th,
-        uploadedFileName: uploadedFile?.name || null,
-        marksCardBase64: marksCardBase64 || null,
+        marks12th: parseFloat(marks12th),
+        marksCardFile: uploadedFile ? uploadedFile.name : null,
+        marksCardBase64,
       },
-      ecaList: validEcaRows,
-    });
+      ecaList: validEcaList,
+    };
+
+    onStart(sessionConfig);
   };
 
   const inputClass =
-    "w-full px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm text-slate-200 placeholder-slate-500 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/20 transition-colors";
+    "w-full px-3.5 py-2.5 rounded-xl text-sm transition-colors focus:outline-none focus:ring-1 focus:ring-white/30";
   const selectClass =
-    "w-full px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm text-slate-200 focus:border-white/50 focus:outline-none focus:ring-1 focus:ring-white/20 transition-colors appearance-none cursor-pointer";
-  const labelClass = "block text-xs font-medium text-slate-400 mb-1.5";
-  const errorClass = "text-[10px] text-red-400 mt-1";
+    "w-full px-3.5 py-2.5 rounded-xl text-sm transition-colors focus:outline-none focus:ring-1 focus:ring-white/30";
+  const labelClass =
+    "block text-xs font-semibold uppercase tracking-wider mb-1.5";
+  const errorClass = "text-xs text-neutral-400 mt-1";
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-8">
+    <div className="w-full min-h-screen flex items-center justify-center px-4 py-12 bg-[#0E0F12] text-[#F4F1EA] relative pb-32">
       <div className="max-w-2xl w-full">
         {/* Header */}
-        <div className="mb-8 animate-fade-in-up">
+        <div className="mb-8">
           <button
             onClick={onBack}
-            className="text-xs text-slate-500 hover:text-slate-300 mb-4 flex items-center gap-1 transition-colors"
+            className="navgo mb-6"
           >
-            <svg
-              className="w-3.5 h-3.5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M11 17l-5-5m0 0l5-5m-5 5h12"
-              />
-            </svg>
-            Back to modules
+            <span className="ico">
+              <svg viewBox="0 0 12 12" aria-hidden="true" style={{ transform: "rotate(180deg)" }}>
+                <path d="M2 6h8M6.5 2.5L10 6 6.5 9.5" />
+              </svg>
+            </span>
+            <span className="r2">
+              <i>Back to modules</i>
+              <i aria-hidden="true">Back to modules</i>
+            </span>
           </button>
-          <h1 className="text-2xl font-bold mb-2">
-            <span className="gradient-text">Personal Interview Setup</span>
+
+          <h1 className="h mb-2" style={{ fontSize: "max(28px, calc(var(--u) * 3))" }}>
+            Personal Interview Setup
           </h1>
-          <p className="text-sm text-slate-400">
+          <p className="lead" style={{ color: "rgba(244, 241, 234, 0.7)" }}>
             Fill in your academic details and extracurricular activities. This
             information will be used by the AI interviewer.
           </p>
@@ -164,15 +178,27 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
 
         {/* Form */}
         <div className="space-y-6">
-          {/* ─── 10th Standard ──────────────────── */}
-          <div className="glass rounded-2xl p-6 animate-fade-in-up">
-            <h2 className="text-sm font-semibold mb-4 flex items-center gap-2">
-              <span className="text-base">📘</span>
+          {/* 10th Standard */}
+          <div
+            className="rounded-2xl p-6"
+            style={{
+              background: "#15171C",
+              border: "1px solid rgba(244, 241, 234, 0.12)",
+            }}
+          >
+            <h2
+              className="text-sm font-bold mb-4 flex items-center gap-2"
+              style={{ font: "700 16px var(--d)", color: "var(--paper)" }}
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--paper)" }}>
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
               10th Standard Academics
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="board-10th" className={labelClass}>
+                <label htmlFor="board-10th" className={labelClass} style={{ color: "rgba(244, 241, 234, 0.7)", fontFamily: "var(--m)" }}>
                   Board
                 </label>
                 <select
@@ -180,6 +206,11 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
                   value={board10th}
                   onChange={(e) => setBoard10th(e.target.value)}
                   className={selectClass}
+                  style={{
+                    background: "#121418",
+                    color: "var(--paper)",
+                    border: "1px solid rgba(244, 241, 234, 0.15)",
+                  }}
                 >
                   <option value="">Select Board</option>
                   {BOARD_OPTIONS_10TH.map((opt) => (
@@ -193,7 +224,7 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
                 )}
               </div>
               <div>
-                <label htmlFor="marks-10th" className={labelClass}>
+                <label htmlFor="marks-10th" className={labelClass} style={{ color: "rgba(244, 241, 234, 0.7)", fontFamily: "var(--m)" }}>
                   Marks / Percentage
                 </label>
                 <input
@@ -205,6 +236,11 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
                   value={marks10th}
                   onChange={(e) => setMarks10th(e.target.value)}
                   className={inputClass}
+                  style={{
+                    background: "#121418",
+                    color: "var(--paper)",
+                    border: "1px solid rgba(244, 241, 234, 0.15)",
+                  }}
                 />
                 {errors.marks10th && (
                   <p className={errorClass}>{errors.marks10th}</p>
@@ -213,15 +249,27 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
             </div>
           </div>
 
-          {/* ─── 12th Standard ──────────────────── */}
-          <div className="glass rounded-2xl p-6 animate-fade-in-up" style={{ animationDelay: "0.1s" }}>
-            <h2 className="text-sm font-semibold mb-4 flex items-center gap-2">
-              <span className="text-base">📗</span>
+          {/* 12th Standard */}
+          <div
+            className="rounded-2xl p-6"
+            style={{
+              background: "#15171C",
+              border: "1px solid rgba(244, 241, 234, 0.12)",
+            }}
+          >
+            <h2
+              className="text-sm font-bold mb-4 flex items-center gap-2"
+              style={{ font: "700 16px var(--d)", color: "var(--paper)" }}
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--paper)" }}>
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
               12th Standard Academics
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
               <div>
-                <label htmlFor="board-12th" className={labelClass}>
+                <label htmlFor="board-12th" className={labelClass} style={{ color: "rgba(244, 241, 234, 0.7)", fontFamily: "var(--m)" }}>
                   Board
                 </label>
                 <select
@@ -229,6 +277,11 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
                   value={board12th}
                   onChange={(e) => setBoard12th(e.target.value)}
                   className={selectClass}
+                  style={{
+                    background: "#121418",
+                    color: "var(--paper)",
+                    border: "1px solid rgba(244, 241, 234, 0.15)",
+                  }}
                 >
                   <option value="">Select Board</option>
                   {BOARD_OPTIONS_12TH.map((opt) => (
@@ -242,7 +295,7 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
                 )}
               </div>
               <div>
-                <label htmlFor="marks-12th" className={labelClass}>
+                <label htmlFor="marks-12th" className={labelClass} style={{ color: "rgba(244, 241, 234, 0.7)", fontFamily: "var(--m)" }}>
                   Marks / Percentage
                 </label>
                 <input
@@ -254,6 +307,11 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
                   value={marks12th}
                   onChange={(e) => setMarks12th(e.target.value)}
                   className={inputClass}
+                  style={{
+                    background: "#121418",
+                    color: "var(--paper)",
+                    border: "1px solid rgba(244, 241, 234, 0.15)",
+                  }}
                 />
                 {errors.marks12th && (
                   <p className={errorClass}>{errors.marks12th}</p>
@@ -263,10 +321,16 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
 
             {/* File Upload */}
             <div>
-              <label htmlFor="marks-card-upload" className={labelClass}>
+              <label htmlFor="marks-card-upload" className={labelClass} style={{ color: "rgba(244, 241, 234, 0.7)", fontFamily: "var(--m)" }}>
                 Upload 12th Marks Card (optional)
               </label>
-              <div className="file-upload rounded-lg p-4 text-center cursor-pointer relative">
+              <div
+                className="file-upload rounded-xl p-4 text-center cursor-pointer relative"
+                style={{
+                  background: "#121418",
+                  border: "1px dashed rgba(244, 241, 234, 0.2)",
+                }}
+              >
                 <input
                   id="marks-card-upload"
                   type="file"
@@ -276,8 +340,8 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
                 />
                 {uploadedFile ? (
                   <div className="flex items-center justify-center gap-2">
-                    <span className="text-emerald-400 text-sm">✓</span>
-                    <span className="text-sm text-slate-300 truncate max-w-[200px]">
+                    <span style={{ color: "var(--paper)" }}>✓</span>
+                    <span className="text-sm truncate max-w-[200px]" style={{ color: "var(--paper)" }}>
                       {uploadedFile.name}
                     </span>
                     <button
@@ -286,15 +350,23 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
                         e.stopPropagation();
                         setUploadedFile(null);
                       }}
-                      className="text-xs text-red-400 hover:text-red-300 ml-2"
+                      className="text-xs text-neutral-400 hover:text-white ml-2 transition-colors"
                     >
                       Remove
                     </button>
                   </div>
                 ) : (
                   <div>
-                    <div className="text-2xl mb-1 opacity-50">📄</div>
-                    <p className="text-xs text-slate-500">
+                    <div className="mb-2 flex justify-center text-[rgba(244,241,234,0.4)]">
+                      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.5">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="12" y1="18" x2="12" y2="12" />
+                        <line x1="9" y1="15" x2="12" y2="12" />
+                        <line x1="15" y1="15" x2="12" y2="12" />
+                      </svg>
+                    </div>
+                    <p className="text-xs" style={{ color: "rgba(244, 241, 234, 0.5)" }}>
                       Drop file here or click to upload (Images / PDF)
                     </p>
                   </div>
@@ -303,20 +375,37 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
             </div>
           </div>
 
-          {/* ─── Extracurricular Activities ──────── */}
-          <div className="glass rounded-2xl p-6 animate-fade-in-up" style={{ animationDelay: "0.2s" }}>
+          {/* Extracurricular Activities */}
+          <div
+            className="rounded-2xl p-6"
+            style={{
+              background: "#15171C",
+              border: "1px solid rgba(244, 241, 234, 0.12)",
+            }}
+          >
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-semibold flex items-center gap-2">
-                <span className="text-base">🏆</span>
+              <h2
+                className="text-sm font-bold flex items-center gap-2"
+                style={{ font: "700 16px var(--d)", color: "var(--paper)" }}
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: "var(--paper)" }}>
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
                 Extracurricular Activities
               </h2>
               <button
                 id="add-eca-btn"
                 type="button"
                 onClick={addEcaRow}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 text-white border border-white/20 hover:bg-white/20 transition-colors"
+                className="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors"
+                style={{
+                  background: "rgba(244, 241, 234, 0.1)",
+                  border: "1px solid rgba(244, 241, 234, 0.2)",
+                  color: "var(--paper)",
+                  fontFamily: "var(--m)",
+                }}
               >
-                + Add Activity
+                + ADD ACTIVITY
               </button>
             </div>
 
@@ -324,17 +413,22 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
               {ecaRows.map((row, index) => (
                 <div
                   key={index}
-                  className="eca-row flex items-start gap-3 animate-fade-in"
+                  className="eca-row flex items-start gap-3"
                 >
                   <div className="flex-1">
                     <input
                       type="text"
-                      placeholder="Event Name (e.g. Science Exhibition)"
+                      placeholder="Event Name (e.g. Debate Club, Sports Meet)"
                       value={row.eventName}
                       onChange={(e) =>
                         updateEcaRow(index, "eventName", e.target.value)
                       }
                       className={inputClass}
+                      style={{
+                        background: "#121418",
+                        color: "var(--paper)",
+                        border: "1px solid rgba(244, 241, 234, 0.15)",
+                      }}
                     />
                   </div>
                   <div className="w-36">
@@ -344,6 +438,11 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
                         updateEcaRow(index, "result", e.target.value)
                       }
                       className={selectClass}
+                      style={{
+                        background: "#121418",
+                        color: "var(--paper)",
+                        border: "1px solid rgba(244, 241, 234, 0.15)",
+                      }}
                     >
                       <option value="">Result</option>
                       {ECA_RESULT_OPTIONS.map((opt) => (
@@ -357,7 +456,7 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
                     <button
                       type="button"
                       onClick={() => removeEcaRow(index)}
-                      className="mt-2 text-red-400/60 hover:text-red-400 transition-colors text-sm"
+                      className="mt-2 text-neutral-400 hover:text-white transition-colors text-sm cursor-pointer"
                     >
                       ✕
                     </button>
@@ -367,17 +466,27 @@ export default function InterviewConfigPanel({ onStart, onBack }) {
             </div>
           </div>
 
-          {/* ─── Start Button ──────────────────── */}
-          <div className="animate-fade-in-up" style={{ animationDelay: "0.3s" }}>
+          {/* Start Button */}
+          <div>
             <button
               id="start-interview-btn"
               onClick={handleStart}
-              className="w-full py-4 bg-gradient-to-r from-white to-slate-200 hover:from-slate-100 hover:to-slate-300 text-slate-950 font-semibold rounded-xl transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-white/10 text-sm"
+              className="cta big w-full"
+              style={{ justifyContent: "center" }}
             >
-              🎓 Start Personal Interview Round
+              <span className="r2">
+                <i>Start Personal Interview Round</i>
+                <i aria-hidden="true">Start Personal Interview Round</i>
+              </span>
+              <svg viewBox="0 0 10 10" aria-hidden="true">
+                <path d="M2 1l7 4-7 4z" />
+              </svg>
             </button>
-            <p className="text-center text-[10px] text-slate-500 mt-2">
-              Camera and microphone access will be requested
+            <p
+              className="text-center mt-3 text-xs"
+              style={{ fontFamily: "var(--m)", color: "rgba(244, 241, 234, 0.5)" }}
+            >
+              CAMERA AND MICROPHONE ACCESS WILL BE REQUESTED
             </p>
           </div>
         </div>

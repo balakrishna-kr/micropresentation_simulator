@@ -1,5 +1,5 @@
 "use client";
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import ModuleSelector from "@/components/service/ModuleSelector";
 import ConfigPanel from "@/components/service/ConfigPanel";
 import ActiveRound from "@/components/service/ActiveRound";
@@ -11,6 +11,16 @@ import { useRoundStateMachine } from "@/hooks/useRoundStateMachine";
 import { useInterviewStateMachine } from "@/hooks/useInterviewStateMachine";
 
 export default function ServicePage() {
+  // Guarantee non-landing pages are 100% free scrolling
+  useEffect(() => {
+    document.documentElement.classList.remove("landing-page");
+    document.body.classList.remove("landing-page");
+    document.documentElement.style.overflowY = "auto";
+    document.documentElement.style.height = "auto";
+    document.body.style.overflowY = "auto";
+    document.body.style.height = "auto";
+  }, []);
+
   // null = module selector, "presentation" = existing flow, "interview" = new flow
   const [mode, setMode] = useState(null);
   const [isActive, setIsActive] = useState(false);
